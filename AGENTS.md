@@ -189,7 +189,7 @@ The SPA is host-agnostic and **three hosts are configured**. `place4u.xyz` curre
 
 - **Vercel** — `vercel.json`: a catch-all rewrite to `/index.html` for SPA client routing, plus security headers.
 - **Netlify** — `netlify.toml`: the `/* → /index.html 200` SPA rewrite, plus `public/_headers` for the security headers.
-- **Cloudflare Workers static assets** — `wrangler.jsonc` (`assets.directory: ./dist`, `not_found_handling: "single-page-application"`). Workers reads the *same* `public/_headers` file natively, so the CSP applies there too. SPA routing comes from `not_found_handling`, **not** from a redirect file.
+- **Cloudflare Workers static assets** — `wrangler.jsonc` (`assets.directory: ./dist`, `not_found_handling: "single-page-application"`). `build.command` runs `npm run build` **inside** `wrangler deploy`, so the deploy does not depend on the dashboard "Build command" field being filled in (an empty one made `npx wrangler deploy` fail with "assets.directory ... does not exist"). Workers reads the *same* `public/_headers` file natively, so the CSP applies there too. SPA routing comes from `not_found_handling`, **not** from a redirect file.
 
 Because Vite copies `public/` into `dist/`, `_headers` ships on build (build output is `dist/`, gitignored; `vite.config.js` sets `manualChunks` for react/charts/framer/supabase vendors and a 600 kB chunk warning limit).
 

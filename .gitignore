@@ -38,6 +38,9 @@ __pycache__/
 # Local-only SQL (applied by hand in the Supabase SQL editor) - never commit
 database/
 
+# Wrangler local state (created by `npx wrangler dev` / `deploy --dry-run`)
+.wrangler/
+
 # Dev-only schema + seed data (throwaway @mailinator accounts) - never commit
 dev_database/
 
