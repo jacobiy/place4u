@@ -28,7 +28,7 @@ In **Authentication → URL Configuration**:
   - `https://place4u.xyz/reset-password`
   - `http://localhost:1337/auth/callback`
   - `http://localhost:1337/reset-password`
-  - plus the equivalent entries for any Vercel/Netlify preview or UAT origin
+  - plus the equivalent entries for any Vercel/Netlify/Cloudflare preview or UAT origin
 
 These same rules apply to the email **confirmation** and **password recovery**
 links (`emailRedirectTo`), which break in the same silent way.

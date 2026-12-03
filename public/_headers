@@ -1,6 +1,13 @@
 # Security headers for the Netlify host (Vercel reads the equivalent block in vercel.json).
 # Netlify reads this file from the publish root; Vite copies public/ -> dist/, so it ships on build.
 #
+# Cloudflare Workers static assets reads this same file natively (wrangler.jsonc ->
+# assets.directory = ./dist), so the CSP below covers Netlify AND Cloudflare. Do not
+# add `_headers` to public/.assetsignore, or the Workers deploy loses its CSP.
+#
+# Note: Workers does NOT read vercel.json. When changing these headers, keep all
+# three in sync: this file, vercel.json, and (for any new header) re-test on the host.
+#
 # The CSP below is tuned to what the app actually loads:
 #   - Supabase  : REST/Realtime (connect-src) + signed-URL document previews in
 #                 <iframe>/<object> (frame-src, object-src)

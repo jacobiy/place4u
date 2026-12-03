@@ -185,14 +185,15 @@ Do not introduce a new styling system or migrate a component to a different one;
 
 ## 9. Deployment
 
-The SPA is host-agnostic and **both hosts are configured**. `place4u.xyz` currently runs on **Netlify** (verify with `curl -sSI https://place4u.xyz/` → `Server: Netlify`), so do not assume Vercel:
+The SPA is host-agnostic and **three hosts are configured**. `place4u.xyz` currently runs on **Netlify** (verify with `curl -sSI https://place4u.xyz/` → `Server: Netlify`), so do not assume Vercel or Cloudflare:
 
 - **Vercel** — `vercel.json`: a catch-all rewrite to `/index.html` for SPA client routing, plus security headers.
 - **Netlify** — `public/_redirects` (`/*    /index.html   200`) for routing, plus `public/_headers` for the same security headers.
+- **Cloudflare Workers static assets** — `wrangler.jsonc` (`assets.directory: ./dist`, `not_found_handling: "single-page-application"`). Workers reads the *same* `public/_headers` file natively, so the CSP applies there too. It also reads `public/_redirects` — and Cloudflare follows redirect rules even for requests that match a real asset, so `/*  /index.html  200` would rewrite `/assets/*.js` to `index.html`. `public/.assetsignore` therefore excludes `_redirects` from the Workers upload; SPA routing comes from `not_found_handling` instead.
 
-Because Vite copies `public/` into `dist/`, both `_redirects` and `_headers` ship on build (build output is `dist/`, gitignored; `vite.config.js` sets `manualChunks` for react/charts/framer/supabase vendors and a 600 kB chunk warning limit).
+Because Vite copies `public/` into `dist/`, `_redirects`, `_headers` and `.assetsignore` all ship on build (build output is `dist/`, gitignored; `vite.config.js` sets `manualChunks` for react/charts/framer/supabase vendors and a 600 kB chunk warning limit).
 
-**The two header mechanisms are not interchangeable.** Netlify does *not* read the `headers` array in `vercel.json`, and Vercel does *not* read `public/_headers`. A header added to only one file is silently absent on the other host — so change **both** or the live host will serve the app with no CSP. After deploying, confirm with:
+**The header mechanisms are not interchangeable.** Netlify and Cloudflare both read `public/_headers`, but Vercel reads only the `headers` array in `vercel.json` and does *not* read `public/_headers`; conversely Workers does not read `vercel.json`. A header added to only one file is silently absent on the other host — so change **both** (`public/_headers` and `vercel.json`) or the live host will serve the app with no CSP. After deploying, confirm with:
 
 ```powershell
 curl -sSI https://place4u.xyz/ | Select-String "content-security-policy|x-frame-options|x-content-type-options"

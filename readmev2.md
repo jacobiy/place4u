@@ -65,7 +65,7 @@ verifiable matches → a tracked introduction.**
 | **Charts** | Recharts |
 | **Backend / Data** | Supabase — Postgres, Auth, Storage, Realtime |
 | **Payments** | PayPal (`@paypal/react-paypal-js`) for the application/vetting fee |
-| **Hosting** | Vercel (`vercel.json`) |
+| **Hosting** | Netlify (`public/_headers`, `public/_redirects`) · Vercel (`vercel.json`) · Cloudflare Workers static assets (`wrangler.jsonc`) |
 | **Dev server** | `vite --host --port 1337` |
 
 There is **no bespoke application server**: the client talks directly to
