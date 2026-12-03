@@ -2,6 +2,7 @@ import { supabase } from "../../../utils/Supabase";
 import { normalizeApplicationStatus } from "../../../services/applicationStatus";
 import { resolveApplicationDocuments } from "../../../utils/documentUrls";
 import { broadcastApplicationUpdate } from "../../../services/applicationSync";
+import { PUBLIC_PROPERTY_COLUMNS } from "../../../utils/propertyColumns";
 
 const LOCAL_CACHE_PREFIX = "place4u_agent_profile_";
 
@@ -582,8 +583,8 @@ export const AgentQueries = {
   async listActiveProperties(limit = 100) {
     try {
       const { data, error } = await supabase
-        .from("properties")
-        .select("*")
+        .from("public_properties")
+        .select(PUBLIC_PROPERTY_COLUMNS)
         .eq("is_active", true)
         .order("created_at", { ascending: false })
         .limit(limit);

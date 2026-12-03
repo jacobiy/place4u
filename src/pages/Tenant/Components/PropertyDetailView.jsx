@@ -34,6 +34,7 @@ import {
   FileText
 } from 'lucide-react';
 import { supabase } from '../../../utils/Supabase';
+import { PUBLIC_PROPERTY_COLUMNS } from '../../../utils/propertyColumns';
 
 /**
  * PropertyDetailView
@@ -89,8 +90,8 @@ export default function PropertyDetailView({
     async function loadSimilar() {
       try {
         const { data, error } = await supabase
-          .from('properties')
-          .select('*')
+          .from('public_properties')
+          .select(PUBLIC_PROPERTY_COLUMNS)
           .neq('id', property?.id || '')
           .order('created_at', { ascending: false })
           .limit(3);

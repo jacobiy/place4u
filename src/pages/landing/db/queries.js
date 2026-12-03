@@ -1,13 +1,10 @@
 import { supabase } from '../../../utils/Supabase'
+import { PUBLIC_PROPERTY_COLUMNS } from '../../../utils/propertyColumns'
 
 // Columns shown on the public landing page. The landlord embed gives us the
 // verified owner's display name for the trust badge.
 const SELECT_WITH_LANDLORD = `
-  id, title, description, address, area, city, province, postal_code,
-  property_type, complex_name, price, deposit, deposit_amount, lease_term,
-  bedrooms, bathrooms, size, parking_bays, parking_type, amenities,
-  water_included, electricity_type, max_occupants, furnished, pet_friendly,
-  available_from, image_urls, is_active, approval_status, created_at,
+  ${PUBLIC_PROPERTY_COLUMNS},
   landlord:users!properties_landlord_id_fkey(full_name)
 `
 
@@ -24,15 +21,15 @@ const SELECT_WITH_LANDLORD = `
  */
 export const getFeaturedProperties = async ({ limit = 24 } = {}) => {
   const attempts = [
-    { select: SELECT_WITH_LANDLORD, approvedOnly: true },
-    { select: SELECT_WITH_LANDLORD, approvedOnly: false },
-    { select: '*', approvedOnly: true },
-    { select: '*', approvedOnly: false }
+    { table: 'public_properties', select: PUBLIC_PROPERTY_COLUMNS, approvedOnly: true },
+    { table: 'properties', select: SELECT_WITH_LANDLORD, approvedOnly: true },
+    { table: 'properties', select: PUBLIC_PROPERTY_COLUMNS, approvedOnly: true },
+    { table: 'properties', select: PUBLIC_PROPERTY_COLUMNS, approvedOnly: false }
   ]
 
-  for (const { select, approvedOnly } of attempts) {
+  for (const { table, select, approvedOnly } of attempts) {
     let query = supabase
-      .from('properties')
+      .from(table)
       .select(select)
       .eq('is_active', true)
       .order('created_at', { ascending: false })
@@ -45,7 +42,7 @@ export const getFeaturedProperties = async ({ limit = 24 } = {}) => {
   }
 
   console.warn(
-    'Could not load live properties for the landing page. Ensure the properties table is publicly readable (see database/public_listings_read.sql).'
+    'Could not load live properties for the landing page. Ensure public_properties is readable (see database/properties_column_security.sql).'
   )
   return null
 }
@@ -60,13 +57,14 @@ export const getPropertyById = async (id) => {
   if (!id) return null
 
   const attempts = [
-    { select: SELECT_WITH_LANDLORD },
-    { select: '*' }
+    { table: 'public_properties', select: PUBLIC_PROPERTY_COLUMNS },
+    { table: 'properties', select: SELECT_WITH_LANDLORD },
+    { table: 'properties', select: PUBLIC_PROPERTY_COLUMNS }
   ]
 
-  for (const { select } of attempts) {
+  for (const { table, select } of attempts) {
     const { data, error } = await supabase
-      .from('properties')
+      .from(table)
       .select(select)
       .eq('id', id)
       .maybeSingle()

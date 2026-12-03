@@ -24,6 +24,7 @@
  * read returns [] and transitions return a helpful error instead of throwing.
  */
 import { supabase } from '../utils/Supabase';
+import { PUBLIC_PROPERTY_COLUMNS } from '../utils/propertyColumns';
 import { broadcastMatchUpdate, subscribeToMatchUpdates as subscribeToDraftMatches } from './applicationMatchService';
 
 export const MATCH_STATES = {
@@ -278,8 +279,8 @@ export async function listPipelineMatches(options = {}) {
         .select('*')
         .in('id', appIds),
       supabase
-        .from('properties')
-        .select('*')
+        .from('public_properties')
+        .select(PUBLIC_PROPERTY_COLUMNS)
         .in('id', propIds)
     ]);
 

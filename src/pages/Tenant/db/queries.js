@@ -2,6 +2,7 @@ import { supabase } from '../../../utils/Supabase';
 import { broadcastApplicationUpdate } from '../../../services/applicationSync';
 import { APPLICATION_STATUS } from '../../../services/applicationStatus';
 import { resolveDocumentUrl } from '../../../utils/documentUrls';
+import { PUBLIC_PROPERTY_COLUMNS } from '../../../utils/propertyColumns';
 
 // Metadata serialization helpers for bulletproof cross-version persistence
 const encodeAppMetadata = (meta) => {
@@ -440,8 +441,8 @@ export const TenantQueries = {
   async getProperties() {
     try {
       const { data, error } = await supabase
-        .from('properties')
-        .select('*')
+        .from('public_properties')
+        .select(PUBLIC_PROPERTY_COLUMNS)
         .order('created_at', { ascending: false });
 
       if (error) throw error;

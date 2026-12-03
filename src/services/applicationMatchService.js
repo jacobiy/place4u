@@ -15,6 +15,7 @@
  * has not been run yet, the workflow still operates against the local cache.
  */
 import { supabase } from '../utils/Supabase';
+import { PUBLIC_PROPERTY_COLUMNS } from '../utils/propertyColumns';
 
 const LOCAL_KEY = 'place4u_application_matches';
 const EVENT_NAME = 'place4u:match-updated';
@@ -206,8 +207,8 @@ export async function listShippedMatchesForTenant() {
     if (propertyIds.length === 0) return { success: true, data: [] };
 
     const { data: props, error: propErr } = await supabase
-      .from('properties')
-      .select('*')
+      .from('public_properties')
+      .select(PUBLIC_PROPERTY_COLUMNS)
       .in('id', propertyIds);
     if (propErr) throw propErr;
 
@@ -255,8 +256,8 @@ export async function listTenantMatches() {
     if (propertyIds.length === 0) return { success: true, data: [] };
 
     const { data: props, error: propErr } = await supabase
-      .from('properties')
-      .select('*')
+      .from('public_properties')
+      .select(PUBLIC_PROPERTY_COLUMNS)
       .in('id', propertyIds);
     if (propErr) throw propErr;
 
