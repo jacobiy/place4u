@@ -188,10 +188,12 @@ Do not introduce a new styling system or migrate a component to a different one;
 The SPA is host-agnostic and **three hosts are configured**. `place4u.xyz` currently runs on **Netlify** (verify with `curl -sSI https://place4u.xyz/` → `Server: Netlify`), so do not assume Vercel or Cloudflare:
 
 - **Vercel** — `vercel.json`: a catch-all rewrite to `/index.html` for SPA client routing, plus security headers.
-- **Netlify** — `public/_redirects` (`/*    /index.html   200`) for routing, plus `public/_headers` for the same security headers.
-- **Cloudflare Workers static assets** — `wrangler.jsonc` (`assets.directory: ./dist`, `not_found_handling: "single-page-application"`). Workers reads the *same* `public/_headers` file natively, so the CSP applies there too. It also reads `public/_redirects` — and Cloudflare follows redirect rules even for requests that match a real asset, so `/*  /index.html  200` would rewrite `/assets/*.js` to `index.html`. `public/.assetsignore` therefore excludes `_redirects` from the Workers upload; SPA routing comes from `not_found_handling` instead.
+- **Netlify** — `netlify.toml`: the `/* → /index.html 200` SPA rewrite, plus `public/_headers` for the security headers.
+- **Cloudflare Workers static assets** — `wrangler.jsonc` (`assets.directory: ./dist`, `not_found_handling: "single-page-application"`). Workers reads the *same* `public/_headers` file natively, so the CSP applies there too. SPA routing comes from `not_found_handling`, **not** from a redirect file.
 
-Because Vite copies `public/` into `dist/`, `_redirects`, `_headers` and `.assetsignore` all ship on build (build output is `dist/`, gitignored; `vite.config.js` sets `manualChunks` for react/charts/framer/supabase vendors and a 600 kB chunk warning limit).
+Because Vite copies `public/` into `dist/`, `_headers` ships on build (build output is `dist/`, gitignored; `vite.config.js` sets `manualChunks` for react/charts/framer/supabase vendors and a 600 kB chunk warning limit).
+
+**Never put a `_redirects` file in `public/`.** That is why Netlify's rewrite moved to `netlify.toml`: Workers parses a `dist/_redirects` as deploy configuration, rejects `/*  /index.html  200` as an infinite loop (`code 100324`, which fails `npx wrangler deploy`), and applies redirect rules even to requests that match a real asset (so the same rule would rewrite `/assets/*.js` to `index.html`). `public/.assetsignore` does **not** help — it only hides files from the upload, it does not stop Wrangler from reading them as config.
 
 **The header mechanisms are not interchangeable.** Netlify and Cloudflare both read `public/_headers`, but Vercel reads only the `headers` array in `vercel.json` and does *not* read `public/_headers`; conversely Workers does not read `vercel.json`. A header added to only one file is silently absent on the other host — so change **both** (`public/_headers` and `vercel.json`) or the live host will serve the app with no CSP. After deploying, confirm with:
 

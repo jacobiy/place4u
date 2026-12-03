@@ -1,0 +1,25 @@
+# Netlify hosting config. place4u.xyz serves from Netlify today.
+#
+# The SPA rewrite lives HERE and not in public/_redirects because Vite copies
+# public/ into dist/, and Cloudflare Workers (wrangler.jsonc -> assets.directory)
+# parses a dist/_redirects as deploy configuration:
+#
+#   * `/*  /index.html  200` is rejected outright as an infinite loop
+#     (code 100324), which fails `npx wrangler deploy`, and
+#   * Cloudflare applies redirect rules even to requests that match a real
+#     asset, so the same rule would rewrite /assets/*.js to index.html.
+#
+# Netlify reads netlify.toml from the repo root, so this rule never lands in
+# dist/ and the Workers deploy keeps its SPA fallback from `not_found_handling`.
+# Do NOT reintroduce public/_redirects.
+#
+# Security headers stay in public/_headers: Netlify and Cloudflare both read
+# that file, Vercel needs the equivalent block in vercel.json.
+#
+# Only the redirect is declared here on purpose - build command and publish
+# directory stay owned by the Netlify UI so this file cannot change them.
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

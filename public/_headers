@@ -3,7 +3,7 @@
 #
 # Cloudflare Workers static assets reads this same file natively (wrangler.jsonc ->
 # assets.directory = ./dist), so the CSP below covers Netlify AND Cloudflare. Do not
-# add `_headers` to public/.assetsignore, or the Workers deploy loses its CSP.
+# move these headers into netlify.toml, or the Workers deploy loses its CSP.
 #
 # Note: Workers does NOT read vercel.json. When changing these headers, keep all
 # three in sync: this file, vercel.json, and (for any new header) re-test on the host.
